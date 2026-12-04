@@ -10,13 +10,11 @@ int main(int argc, char *argv[]) {
     std::cerr << "Usage: decompress <ms>\n";
     return 0;
   }
-  std::unique_ptr<casacore::Table> ms(
-      new casacore::Table(argv[1], casacore::Table::Update));
+  std::unique_ptr<casacore::Table> ms(new casacore::Table(argv[1], casacore::Table::Update));
   StManModifier modifier(*ms);
 
   bool isDataReplaced = modifier.InitColumnWithDefaultStMan("DATA", false);
-  bool isWeightReplaced =
-      modifier.InitColumnWithDefaultStMan("WEIGHT_SPECTRUM", true);
+  bool isWeightReplaced = modifier.InitColumnWithDefaultStMan("WEIGHT_SPECTRUM", true);
 
   if (isDataReplaced) modifier.MoveColumnData<casacore::Complex>("DATA");
   if (isWeightReplaced) modifier.MoveColumnData<float>("WEIGHT_SPECTRUM");
