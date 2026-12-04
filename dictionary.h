@@ -1,6 +1,7 @@
 #ifndef DYSCO_DICTIONARY_H_
 #define DYSCO_DICTIONARY_H_
 
+#include <bit>
 #include <cassert>
 #include <cstddef>
 
