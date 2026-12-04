@@ -14,16 +14,13 @@ using namespace dyscostman;
 
 template <typename T>
 void createDyscoStManColumn(casacore::Table &ms, const std::string &name,
-                            const casacore::IPosition &shape,
-                            unsigned bitsPerComplex, unsigned bitsPerWeight,
-                            Normalization normalization,
+                            const casacore::IPosition &shape, unsigned bitsPerComplex,
+                            unsigned bitsPerWeight, Normalization normalization,
                             DyscoDistribution distribution, double studentsTNu,
                             double distributionTruncation, bool staticSeed) {
   std::cout << "Constructing new column '" << name << "'...\n";
-  casacore::ArrayColumnDesc<T> columnDesc(name, "", "DyscoStMan", "DyscoStMan",
-                                          shape);
-  columnDesc.setOptions(casacore::ColumnDesc::Direct |
-                        casacore::ColumnDesc::FixedShape);
+  casacore::ArrayColumnDesc<T> columnDesc(name, "", "DyscoStMan", "DyscoStMan", shape);
+  columnDesc.setOptions(casacore::ColumnDesc::Direct | casacore::ColumnDesc::FixedShape);
 
   std::cout << "Querying storage manager...\n";
   bool isAlreadyUsed;
@@ -73,62 +70,61 @@ int main(int argc, char *argv[]) {
   register_dyscostman();
 
   if (argc < 2) {
-    std::cout
-        << "Usage: dscompress [options] [-column <name> [-column...]] <ms>\n"
-           "\n"
-           "This tool replaces one or multiple columns of a measurement set by "
-           "compressed columns, using the\n"
-           "Dysco compression storage manager. This tools is mainly aimed at "
-           "testing the technique.\n"
-           "Better efficiency can be achieved by integrating the Dysco storage "
-           "manager directly into\n"
-           "a preprocessing pipeline or correlator output.\n"
-           "\n"
-           "The Dysco compression technique is explained in "
-           "http://arxiv.org/abs/1609.02019.\n"
-           "\n"
-           "Options:\n"
-           "-rfnormalization / -afnormalization / -rownormalization\n"
-           "\tSelect normalization method. Default is AF normalization. For "
-           "high bitrates, RF normalization\n"
-           "\tis recommended. The use of row normalization is discouraged "
-           "because it can be unstable.\n"
-           "-data-bit-rate <n>\n"
-           "\tSets the number of bits per float for visibility data. Because a "
-           "visibility is a complex number,\n"
-           "\tthe total nr bits per visibility will be twice this number. The "
-           "compression rate is n/32.\n"
-           "-weight-bit-rate <n>\n"
-           "\tSets the number of bits per float for the data weights. The "
-           "storage manager will use a single\n"
-           "\tweight for all polarizations, hence with four polarizations the "
-           "compression of weight is\n"
-           "\t1/4 * n/32.\n"
-           "-reorder\n"
-           "\tWill rewrite the measurement set after replacing the column. "
-           "This makes sure that the space\n"
-           "\tof the old column is freed. It is for testing only, because the "
-           "compression error is applied\n"
-           "\ttwice to the data.\n"
-           "-uniform / -gaussian / -truncgaus <sigma> / -studentt\n"
-           "\tSelect the distribution used for the quantization of the data. "
-           "The truncated gaussian and\n"
-           "\tuniform distributions generally produce the most accurate "
-           "results. The default is truncgaus\n"
-           "\twith sigma=2.5, which is approximately optimal for bitrates "
-           "4-8.\n"
-           "-static-seed\n"
-           "\tInitialize the random number generator with a static seed. This "
-           "causes correlated\n"
-           "\tnoise between different measurement sets and should therefore "
-           "only be used for\n"
-           "\texperimentation.\n"
-           "\n"
-           "Defaults: \n"
-           "\tbits per data val = 8\n"
-           "\tbits per weight = 12\n"
-           "\tdistribution = TruncGaus with sigma=2.5\n"
-           "\tnormalization = AF\n";
+    std::cout << "Usage: dscompress [options] [-column <name> [-column...]] <ms>\n"
+                 "\n"
+                 "This tool replaces one or multiple columns of a measurement set by "
+                 "compressed columns, using the\n"
+                 "Dysco compression storage manager. This tools is mainly aimed at "
+                 "testing the technique.\n"
+                 "Better efficiency can be achieved by integrating the Dysco storage "
+                 "manager directly into\n"
+                 "a preprocessing pipeline or correlator output.\n"
+                 "\n"
+                 "The Dysco compression technique is explained in "
+                 "http://arxiv.org/abs/1609.02019.\n"
+                 "\n"
+                 "Options:\n"
+                 "-rfnormalization / -afnormalization / -rownormalization\n"
+                 "\tSelect normalization method. Default is AF normalization. For "
+                 "high bitrates, RF normalization\n"
+                 "\tis recommended. The use of row normalization is discouraged "
+                 "because it can be unstable.\n"
+                 "-data-bit-rate <n>\n"
+                 "\tSets the number of bits per float for visibility data. Because a "
+                 "visibility is a complex number,\n"
+                 "\tthe total nr bits per visibility will be twice this number. The "
+                 "compression rate is n/32.\n"
+                 "-weight-bit-rate <n>\n"
+                 "\tSets the number of bits per float for the data weights. The "
+                 "storage manager will use a single\n"
+                 "\tweight for all polarizations, hence with four polarizations the "
+                 "compression of weight is\n"
+                 "\t1/4 * n/32.\n"
+                 "-reorder\n"
+                 "\tWill rewrite the measurement set after replacing the column. "
+                 "This makes sure that the space\n"
+                 "\tof the old column is freed. It is for testing only, because the "
+                 "compression error is applied\n"
+                 "\ttwice to the data.\n"
+                 "-uniform / -gaussian / -truncgaus <sigma> / -studentt\n"
+                 "\tSelect the distribution used for the quantization of the data. "
+                 "The truncated gaussian and\n"
+                 "\tuniform distributions generally produce the most accurate "
+                 "results. The default is truncgaus\n"
+                 "\twith sigma=2.5, which is approximately optimal for bitrates "
+                 "4-8.\n"
+                 "-static-seed\n"
+                 "\tInitialize the random number generator with a static seed. This "
+                 "causes correlated\n"
+                 "\tnoise between different measurement sets and should therefore "
+                 "only be used for\n"
+                 "\texperimentation.\n"
+                 "\n"
+                 "Defaults: \n"
+                 "\tbits per data val = 8\n"
+                 "\tbits per weight = 12\n"
+                 "\tdistribution = TruncGaus with sigma=2.5\n"
+                 "\tnormalization = AF\n";
     return 0;
   }
 
@@ -223,8 +219,7 @@ int main(int argc, char *argv[]) {
   std::cout << "\n\n";
 
   std::cout << "Opening ms...\n";
-  std::unique_ptr<casacore::Table> ms(
-      new casacore::Table(msPath, casacore::Table::Update));
+  std::unique_ptr<casacore::Table> ms(new casacore::Table(msPath, casacore::Table::Update));
 
   Stopwatch watch(true);
   std::cout << "Replacing flagged values by NaNs...\n";
@@ -239,8 +234,7 @@ int main(int argc, char *argv[]) {
         flagCol.get(row, flagArr);
         casacore::Array<bool>::contiter f = flagArr.cbegin();
         bool isChanged = false;
-        for (casacore::Array<std::complex<float>>::contiter d =
-                 dataArr.cbegin();
+        for (casacore::Array<std::complex<float>>::contiter d = dataArr.cbegin();
              d != dataArr.cend(); ++d) {
           if (*f) {
             *d = std::complex<float>(std::numeric_limits<float>::quiet_NaN(),
@@ -271,17 +265,15 @@ int main(int argc, char *argv[]) {
     std::vector<std::pair<int, int>> antennasInBlock;
     size_t blockOffset = 0, blockNumber = 0;
     for (size_t row = 0; row != ms->nrow(); ++row) {
-      int antenna1 = antenna1Col(row), antenna2 = antenna2Col(row),
-          fieldId = fieldIdCol(row), dataDescId = dataDescIdCol(row);
+      int antenna1 = antenna1Col(row), antenna2 = antenna2Col(row), fieldId = fieldIdCol(row),
+          dataDescId = dataDescIdCol(row);
       double time = timeCol(row);
-      if (time != lastTime || fieldId != lastFieldId ||
-          dataDescId != lastDataDescId) {
+      if (time != lastTime || fieldId != lastFieldId || dataDescId != lastDataDescId) {
         if (blockOffset != antennasInBlock.size()) {
           std::ostringstream msg;
           msg << "This measurement set is not 'regular'; at table row " << row
-              << ", timeblock index " << blockNumber << ", timeblock offset "
-              << blockOffset << " the number of baselines in the timeblock ("
-              << blockOffset
+              << ", timeblock index " << blockNumber << ", timeblock offset " << blockOffset
+              << " the number of baselines in the timeblock (" << blockOffset
               << ") is not equal to the number of baselines in previous "
                  "timeblocks ("
               << antennasInBlock.size()
@@ -304,8 +296,8 @@ int main(int argc, char *argv[]) {
             antstr = "antenna2";
           std::ostringstream msg;
           msg << "This measurement set is not 'regular'; at table row " << row
-              << ", timeblock index " << blockNumber << ", timeblock offset "
-              << blockOffset << " the index for " << antstr
+              << ", timeblock index " << blockNumber << ", timeblock offset " << blockOffset
+              << " the index for " << antstr
               << " is not the same as for previous timesteps. In other words, "
                  "not all timesteps had the same baselines. This is required "
                  "to be able to compress with Dysco.";
@@ -336,8 +328,8 @@ int main(int argc, char *argv[]) {
   for (std::string columnName : columnNames) {
     bool replaced;
     if (columnName == "WEIGHT_SPECTRUM")
-      replaced = modifier.PrepareReplacingColumn<float>(
-          columnName, "DyscoStMan", bitsPerFloat, bitsPerWeight, shape);
+      replaced = modifier.PrepareReplacingColumn<float>(columnName, "DyscoStMan", bitsPerFloat,
+                                                        bitsPerWeight, shape);
     else
       replaced = modifier.PrepareReplacingColumn<casacore::Complex>(
           columnName, "DyscoStMan", bitsPerFloat, bitsPerWeight, shape);
@@ -347,13 +339,13 @@ int main(int argc, char *argv[]) {
   if (isDataReplaced) {
     for (std::string columnName : columnNames) {
       if (columnName == "WEIGHT_SPECTRUM")
-        createDyscoStManColumn<float>(
-            *ms, columnName, shape, bitsPerFloat, bitsPerWeight, normalization,
-            distribution, 1.0, distributionTruncation, staticSeed);
+        createDyscoStManColumn<float>(*ms, columnName, shape, bitsPerFloat, bitsPerWeight,
+                                      normalization, distribution, 1.0, distributionTruncation,
+                                      staticSeed);
       else
-        createDyscoStManColumn<casacore::Complex>(
-            *ms, columnName, shape, bitsPerFloat, bitsPerWeight, normalization,
-            distribution, 1.0, distributionTruncation, staticSeed);
+        createDyscoStManColumn<casacore::Complex>(*ms, columnName, shape, bitsPerFloat,
+                                                  bitsPerWeight, normalization, distribution, 1.0,
+                                                  distributionTruncation, staticSeed);
     }
     for (std::string columnName : columnNames) {
       if (columnName == "WEIGHT_SPECTRUM")

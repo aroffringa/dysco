@@ -5,6 +5,9 @@
 
 #Script configuration for this repo. Adjust it when copying to a different repo.
 
+# Disable globbing. This is needed when defining patterns that have wildcards.
+set -e -f
+
 #The directory that contains the source files.
 SOURCE_DIR=$(dirname "$0")/..
 
@@ -13,7 +16,7 @@ SOURCE_DIR=$(dirname "$0")/..
 EXCLUDE_DIRS=(build CMake)
 
 #The patterns of the C++ source files, which clang-format should format.
-CXX_SOURCES=(*.cpp *.h)
+CXX_SOURCES=(*.cpp *.cc *.h)
 
 #The patterns of the CMake source files, which cmake-format should format.
 CMAKE_SOURCES=(CMakeLists.txt *.cmake)

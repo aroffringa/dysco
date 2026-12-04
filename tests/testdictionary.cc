@@ -11,12 +11,9 @@
 using namespace dyscostman;
 
 namespace {
-template<typename Function>
+template <typename Function>
 void TestLowerBound(Function lower_bound) {
-  const std::array<float, 9> data{
-    -10.0f, -9.0f, -7.0f, -0.1f, -0.0f,
-    1.0f, 2.0f, 3.0f, 10.0f
-  };
+  const std::array<float, 9> data{-10.0f, -9.0f, -7.0f, -0.1f, -0.0f, 1.0f, 2.0f, 3.0f, 10.0f};
   Dictionary dict(9);
   std::copy(data.begin(), data.end(), dict.begin());
 
@@ -111,10 +108,8 @@ void TestLowerBound(Function lower_bound) {
 volatile float sink;
 
 template <typename Func>
-double RunBenchmark(const Dictionary& dict,
-                     const std::vector<float>& queries,
-                     Func f,
-                     const std::string& name) {
+double RunBenchmark(const Dictionary& dict, const std::vector<float>& queries, Func f,
+                    const std::string& name) {
   auto start = std::chrono::high_resolution_clock::now();
 
   float local = 0.0f;
@@ -129,13 +124,12 @@ double RunBenchmark(const Dictionary& dict,
   std::chrono::duration<double> elapsed = end - start;
   double seconds = elapsed.count();
 
-  std::cout << name << ": "
-            << (queries.size() / seconds / 1e6) << " M queries/s\n";
+  std::cout << name << ": " << (queries.size() / seconds / 1e6) << " M queries/s\n";
 
   return seconds;
 }
 
-} // namespace
+}  // namespace
 
 BOOST_AUTO_TEST_SUITE(dictionary)
 
@@ -148,54 +142,43 @@ BOOST_AUTO_TEST_CASE(fill) {
   dict.resize(n);
   BOOST_CHECK_EQUAL(dict.size(), n);
 
-  for(size_t i=0; i!=n; ++i)
-    dict.begin()[i] = static_cast<float>(i*i);
+  for (size_t i = 0; i != n; ++i) dict.begin()[i] = static_cast<float>(i * i);
 
-  BOOST_CHECK_CLOSE_FRACTION(dict.largest_value(), (n-1)*(n-1), 1e-6);
-  BOOST_CHECK_EQUAL(dict.largest_symbol(), n-1);
+  BOOST_CHECK_CLOSE_FRACTION(dict.largest_value(), (n - 1) * (n - 1), 1e-6);
+  BOOST_CHECK_EQUAL(dict.largest_symbol(), n - 1);
   BOOST_CHECK_EQUAL(dict.smallest_value(), 0);
 
-  for(Dictionary::const_iterator iter = dict.begin(); iter != dict.end(); ++iter) {
+  for (Dictionary::const_iterator iter = dict.begin(); iter != dict.end(); ++iter) {
     const Dictionary::symbol_t s = dict.symbol(iter);
-    BOOST_CHECK_CLOSE_FRACTION(dict.value(s), static_cast<float>(s*s), 1e-6);
-    BOOST_CHECK_CLOSE_FRACTION(dict.value(s), static_cast<float>(s*s), 1e-6);
+    BOOST_CHECK_CLOSE_FRACTION(dict.value(s), static_cast<float>(s * s), 1e-6);
+    BOOST_CHECK_CLOSE_FRACTION(dict.value(s), static_cast<float>(s * s), 1e-6);
   }
 }
 
 BOOST_AUTO_TEST_CASE(lower_bound) {
-  TestLowerBound([](const Dictionary& d, float value) {
-    return d.lower_bound(value);
-  });
+  TestLowerBound([](const Dictionary& d, float value) { return d.lower_bound(value); });
 }
 
 BOOST_AUTO_TEST_CASE(lower_bound_two_minimum) {
-  TestLowerBound([](const Dictionary& d, float value) {
-    return d.lower_bound_two_minimum(value);
-  });
+  TestLowerBound([](const Dictionary& d, float value) { return d.lower_bound_two_minimum(value); });
 }
 
 BOOST_AUTO_TEST_CASE(lower_bound_branchless) {
-  TestLowerBound([](const Dictionary& d, float value) {
-    return d.lower_bound_branchless(value);
-  });
+  TestLowerBound([](const Dictionary& d, float value) { return d.lower_bound_branchless(value); });
 }
 
 BOOST_AUTO_TEST_CASE(lower_bound_fast) {
-  TestLowerBound([](const Dictionary& d, float value) {
-    return d.lower_bound_one_minimum(value);
-  });
+  TestLowerBound([](const Dictionary& d, float value) { return d.lower_bound_one_minimum(value); });
 }
 
 BOOST_AUTO_TEST_CASE(lower_bound_slow) {
-  TestLowerBound([](const Dictionary& d, float value) {
-    return d.lower_bound_slow(value);
-  });
+  TestLowerBound([](const Dictionary& d, float value) { return d.lower_bound_slow(value); });
 }
 
 BOOST_AUTO_TEST_CASE(lower_bound_benchmark, *boost::unit_test::disabled()) {
   std::mt19937 rng(42);
   std::uniform_real_distribution<float> dist(0.0f, 1.0f);
-  constexpr size_t N = 1 << 12;      // dictionary size
+  constexpr size_t N = 1 << 12;  // dictionary size
 
   // Build sorted dictionary
   Dictionary dict(N);
@@ -204,43 +187,34 @@ BOOST_AUTO_TEST_CASE(lower_bound_benchmark, *boost::unit_test::disabled()) {
   }
 
   // Generate random queries
-  static constexpr size_t kNQueries = 1 << 22; // number of lookups
+  static constexpr size_t kNQueries = 1 << 22;  // number of lookups
   std::vector<float> queries(kNQueries);
-  for (auto& q : queries)
-    q = dist(rng);
+  for (auto& q : queries) q = dist(rng);
 
   // Warm-up (important for fair timing)
-  RunBenchmark(dict, queries,
-    [](const Dictionary& d, float v) {
-      return d.lower_bound_branchless(v);
-    },
-    "warmup");
+  RunBenchmark(
+      dict, queries, [](const Dictionary& d, float v) { return d.lower_bound_branchless(v); },
+      "warmup");
 
   std::cout << "---- Benchmark ----\n";
 
-  RunBenchmark(dict, queries,
-    [](const Dictionary& d, float v) {
-      return d.lower_bound_branchless_two_minimum(v);
-    },
-    "branchless with assumption of 2 elements");
+  RunBenchmark(
+      dict, queries,
+      [](const Dictionary& d, float v) { return d.lower_bound_branchless_two_minimum(v); },
+      "branchless with assumption of 2 elements");
 
-  RunBenchmark(dict, queries,
-    [](const Dictionary& d, float v) {
-      return d.lower_bound_branchless(v);
-    },
-    "branchless");
+  RunBenchmark(
+      dict, queries, [](const Dictionary& d, float v) { return d.lower_bound_branchless(v); },
+      "branchless");
 
-  RunBenchmark(dict, queries,
-    [](const Dictionary& d, float v) {
-      return d.lower_bound_two_minimum(v);
-    },
-    "two_minimum");
+  RunBenchmark(
+      dict, queries, [](const Dictionary& d, float v) { return d.lower_bound_two_minimum(v); },
+      "two_minimum");
 
-  RunBenchmark(dict, queries,
-    [](const Dictionary& d, float v) {
-      return std::lower_bound(d.begin(), d.end(), v);
-    },
-    "std::lower_bound");
+  RunBenchmark(
+      dict, queries,
+      [](const Dictionary& d, float v) { return std::lower_bound(d.begin(), d.end(), v); },
+      "std::lower_bound");
 }
 
 BOOST_AUTO_TEST_SUITE_END()

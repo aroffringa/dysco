@@ -15,8 +15,7 @@ BOOST_AUTO_TEST_SUITE(encode_example)
 
 void make(const std::string& filenamePrefix, aocommon::UVector<double> values) {
   std::mt19937 mt;
-  std::uniform_int_distribution<unsigned> dist =
-      StochasticEncoder<double>::GetDitherDistribution();
+  std::uniform_int_distribution<unsigned> dist = StochasticEncoder<double>::GetDitherDistribution();
 
   double sqSum = 0.0;
   size_t count = 0;
