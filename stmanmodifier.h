@@ -46,15 +46,13 @@ class StManModifier {
    * to create a complex column.
    * @returns @c true if the storage manager was changed.
    */
-  bool InitColumnWithDefaultStMan(const std::string &columnName,
-                                  bool isWeight) {
+  bool InitColumnWithDefaultStMan(const std::string &columnName, bool isWeight) {
     std::string dataManager;
     if (isWeight)
       dataManager = GetStorageManager<float>(columnName);
     else
       dataManager = GetStorageManager<casacore::Complex>(columnName);
-    std::cout << "Current data manager of " + columnName + " column: "
-              << dataManager << '\n';
+    std::cout << "Current data manager of " + columnName + " column: " << dataManager << '\n';
 
     if (dataManager == "DyscoStMan") {
       std::string tempName = std::string("TEMP_") + columnName;
@@ -63,13 +61,11 @@ class StManModifier {
 
       if (isWeight) {
         casacore::ArrayColumn<float> oldColumn(_ms, tempName);
-        casacore::ArrayColumnDesc<float> columnDesc(columnName,
-                                                    oldColumn.shape(0));
+        casacore::ArrayColumnDesc<float> columnDesc(columnName, oldColumn.shape(0));
         _ms.addColumn(columnDesc);
       } else {
         casacore::ArrayColumn<casacore::Complex> oldColumn(_ms, tempName);
-        casacore::ArrayColumnDesc<casacore::Complex> columnDesc(
-            columnName, oldColumn.shape(0));
+        casacore::ArrayColumnDesc<casacore::Complex> columnDesc(columnName, oldColumn.shape(0));
         _ms.addColumn(columnDesc);
       }
       return true;
@@ -90,14 +86,11 @@ class StManModifier {
    * @returns @c true if the storage manager was changed.
    */
   template <typename T>
-  bool PrepareReplacingColumn(const std::string &columnName,
-                              const std::string &newDataManager,
-                              unsigned /*bitsPerComplex*/,
-                              unsigned /*bitsPerWeight*/,
+  bool PrepareReplacingColumn(const std::string &columnName, const std::string &newDataManager,
+                              unsigned /*bitsPerComplex*/, unsigned /*bitsPerWeight*/,
                               casacore::IPosition &shape) {
     const std::string dataManager = GetStorageManager<T>(columnName);
-    std::cout << "Current data manager of " + columnName + " column: "
-              << dataManager << '\n';
+    std::cout << "Current data manager of " + columnName + " column: " << dataManager << '\n';
 
     if (dataManager != newDataManager) {
       std::string tempName = std::string("TEMP_") + columnName;
@@ -143,8 +136,7 @@ class StManModifier {
    * @param ms Pointer to old measurement set
    * @param msLocation Path of the measurent set.
    */
-  static void Reorder(std::unique_ptr<casacore::Table> &ms,
-                      const std::string &msLocation) {
+  static void Reorder(std::unique_ptr<casacore::Table> &ms, const std::string &msLocation) {
     std::cout << "Reordering ms...\n";
     std::string tempName = msLocation;
     while (*tempName.rbegin() == '/') tempName.resize(tempName.size() - 1);
@@ -161,8 +153,8 @@ class StManModifier {
   casacore::Table &_ms;
 
   template <typename T>
-  void copyValues(casacore::ArrayColumn<T> &newColumn,
-                  casacore::ArrayColumn<T> &oldColumn, size_t nrow) {
+  void copyValues(casacore::ArrayColumn<T> &newColumn, casacore::ArrayColumn<T> &oldColumn,
+                  size_t nrow) {
     casacore::Array<T> values;
     for (size_t row = 0; row != nrow; ++row) {
       oldColumn.get(row, values);

@@ -193,7 +193,7 @@ class Dictionary {
     // Calculate largest power of two <= n
     return std::bit_floor(n);
   }
-  
+
   aocommon::UVector<value_t> _values;
 };
 
