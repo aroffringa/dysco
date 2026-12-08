@@ -193,7 +193,8 @@ BOOST_AUTO_TEST_CASE(lower_bound_benchmark, *boost::unit_test::disabled()) {
 
   // Warm-up (important for fair timing)
   RunBenchmark(
-      dict, queries, [](const Dictionary& d, float v) { return d.lower_bound_branchless(v); },
+      dict, queries,
+      [](const Dictionary& d, float v) { return d.lower_bound_branchless_two_minimum(v); },
       "warmup");
 
   std::cout << "---- Benchmark ----\n";
