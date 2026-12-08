@@ -187,7 +187,7 @@ BOOST_AUTO_TEST_CASE(lower_bound_benchmark, *boost::unit_test::disabled()) {
   }
 
   // Generate random queries
-  static constexpr size_t kNQueries = 1 << 22;  // number of lookups
+  static constexpr size_t kNQueries = 1 << 24;  // number of lookups
   std::vector<float> queries(kNQueries);
   for (auto& q : queries) q = dist(rng);
 
