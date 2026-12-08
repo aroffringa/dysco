@@ -1,9 +1,11 @@
 #ifndef DYSCO_DICTIONARY_H_
 #define DYSCO_DICTIONARY_H_
 
+#include <algorithm>
 #include <bit>
 #include <cassert>
 #include <cstddef>
+#include <limits>
 
 #include "uvector.h"
 
@@ -27,7 +29,8 @@ class Dictionary {
   /**
    * Returns an iterator pointing to the first element in the dictionary
    * that is not less than (i.e. greater or equal to) value. This method assumes
-   * the dictionary is sorted.
+   * the dictionary is sorted, has at least size of 2 and has only unique
+   * values.
    */
   inline const_iterator lower_bound(value_t val) const {
     return lower_bound_branchless_two_minimum(val);
@@ -40,31 +43,27 @@ class Dictionary {
   const_iterator lower_bound_branchless_two_minimum(value_t val) const {
     assert(_values.size() >= 2);
 
-    const value_t* base = _values.data();
     const size_t n = _values.size();
 
     // Largest power of two <= n
-    size_t step = BitFloor(n);
-    const value_t* it = base;
+    size_t step = std::bit_floor(n);
+    size_t pos = 0;
 
     // This is the loop below unrolled once
-    const size_t idx = std::min(step, n - 1);
-    const value_t* probe = it + idx;
-    if (probe < base + n && *probe < val) it = probe;
+    const size_t probe = std::min(step, n - 1);
+    if (probe < n && _values[probe] < val) pos = probe;
     step >>= 1;
 
     while (step != 0) {
       const size_t idx = std::min(step, n - 1);
-      const value_t* probe = it + idx;
-
+      const size_t probe = pos + idx;
       // Branchless: compiler should emit cmov
-      if (probe < base + n && *probe < val) it = probe;
-
+      if (probe < n && _values[probe] < val) pos = probe;
       step >>= 1;
     }
 
     // Final correction: ensure we return first >= val
-    return (it < base + n && *it < val) ? it + 1 : it;
+    return begin() + pos + (_values[pos] < val);
   }
 
   /**
@@ -75,25 +74,22 @@ class Dictionary {
   const_iterator lower_bound_branchless(value_t val) const {
     assert(!empty());
 
-    const value_t* base = _values.data();
     const size_t n = _values.size();
 
     // Largest power of two <= n
-    size_t step = BitFloor(n);
-    const value_t* it = base;
+    size_t step = std::bit_floor(n);
 
+    size_t pos = 0;
     while (step != 0) {
       const size_t idx = std::min(step, n - 1);
-      const value_t* probe = it + idx;
-
+      const size_t probe = pos + idx;
       // Branchless: compiler should emit cmov
-      if (probe < base + n && *probe < val) it = probe;
-
+      if (probe < n && _values[probe] < val) pos = probe;
       step >>= 1;
     }
 
     // Final correction: ensure we return first >= val
-    return (it < base + n && *it < val) ? it + 1 : it;
+    return begin() + pos + (_values[pos] < val);
   }
 
   /**
@@ -119,7 +115,7 @@ class Dictionary {
       else
         q = l;
     }
-    return (_values[p] < val) ? (&_values[q]) : (&_values[p]);
+    return (_values[p] < val) ? (_values.begin() + q) : (_values.begin() + p);
   }
 
   /**
@@ -142,7 +138,7 @@ class Dictionary {
       else
         q = m;
     }
-    return (_values[p] < val) ? (&_values[q]) : (&_values[p]);
+    return (_values[p] < val) ? (_values.data() + q) : (_values.data() + p);
   }
 
   /**
@@ -167,13 +163,16 @@ class Dictionary {
   }
 
   symbol_t symbol(const_iterator iter) const {
-    assert(iter > begin());
-    return (iter - begin());
+    assert(_values.size() <= std::numeric_limits<symbol_t>::max());
+    assert(iter >= begin());
+    assert(iter < end());
+    return static_cast<symbol_t>(iter - begin());
   }
 
   symbol_t largest_symbol() const {
+    assert(_values.size() <= std::numeric_limits<symbol_t>::max());
     assert(!empty());
-    return _values.size() - 1;
+    return static_cast<symbol_t>(end() - begin() - 1);
   }
 
   iterator begin() { return _values.data(); }
@@ -185,15 +184,16 @@ class Dictionary {
   bool empty() const { return _values.empty(); }
   size_t size() const { return _values.size(); }
 
-  value_t largest_value() const { return _values.back(); }
-  value_t smallest_value() const { return _values.front(); }
-
- private:
-  static size_t BitFloor(size_t n) {
-    // Calculate largest power of two <= n
-    return std::bit_floor(n);
+  value_t largest_value() const {
+    assert(!empty());
+    return _values.back();
+  }
+  value_t smallest_value() const {
+    assert(!empty());
+    return _values.front();
   }
 
+ private:
   aocommon::UVector<value_t> _values;
 };
 
